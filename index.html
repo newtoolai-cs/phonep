@@ -1,0 +1,462 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>Phone Packages</title>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+body{font-family:'Inter',sans-serif;background:#f2f2f7;min-height:100dvh;display:flex;justify-content:center;align-items:flex-start}
+.app{width:100%;max-width:430px;min-height:100dvh;background:#f2f2f7;position:relative;overflow-x:hidden}
+
+/* Header bar */
+.header-bar{background:#1a1a1a;padding:48px 16px 14px;display:flex;align-items:center;justify-content:center;position:relative;z-index:10}
+.header-bar h1{color:#fff;font-size:17px;font-weight:800;letter-spacing:-0.3px}
+.back-arrow{position:absolute;left:16px;top:50%;transform:translateY(-20%);color:#fff;font-size:22px;cursor:pointer;background:none;border:none;display:none;padding:4px 8px}
+.back-arrow.show{display:block}
+
+/* ===== SCREEN 1: PHONE GRID ===== */
+.screen{transition:opacity 0.3s,transform 0.3s}
+.screen.hidden{opacity:0;pointer-events:none;transform:translateX(30px);position:absolute;top:0;left:0;right:0;height:0;overflow:hidden}
+
+.grid-screen{}
+.phone-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px;padding:20px 16px 30px}
+
+.phone-card{
+  background:#fff;border-radius:16px;aspect-ratio:1;display:flex;align-items:center;justify-content:center;
+  cursor:pointer;transition:transform 0.15s,box-shadow 0.15s;position:relative;overflow:hidden;
+  box-shadow:0 1px 3px rgba(0,0,0,0.04);border:3px solid transparent;
+}
+.phone-card:hover{transform:scale(1.03);box-shadow:0 6px 20px rgba(0,0,0,0.08)}
+.phone-card:active{transform:scale(0.97)}
+.phone-card.selected{border-color:#007aff;box-shadow:0 0 0 1px #007aff}
+
+.phone-svg{width:70%;height:80%}
+
+/* ===== SCREEN 2: CART ===== */
+.cart-screen{}
+.cart-title{font-size:26px;font-weight:900;padding:20px 20px 16px;color:#000}
+.cart-items{padding:0 16px}
+
+.cart-item{
+  background:#fff;border-radius:16px;padding:16px;display:flex;align-items:center;gap:16px;
+  margin-bottom:12px;box-shadow:0 1px 3px rgba(0,0,0,0.04);
+}
+.cart-item-phone{width:70px;height:90px;flex-shrink:0;display:flex;align-items:center;justify-content:center}
+.cart-item-phone .phone-svg{width:100%;height:100%}
+
+.qty-controls{display:flex;align-items:center;gap:0;margin-left:auto}
+.qty-btn{
+  width:42px;height:42px;border-radius:12px;border:none;background:#f0f0f0;
+  font-size:22px;font-weight:700;cursor:pointer;display:flex;align-items:center;justify-content:center;
+  color:#000;transition:background 0.15s;
+}
+.qty-btn:hover{background:#e0e0e0}
+.qty-btn:active{background:#d0d0d0}
+.qty-val{width:40px;text-align:center;font-size:20px;font-weight:800}
+
+.truck-btn{
+  display:block;margin:30px auto 40px;background:none;border:none;cursor:pointer;
+  font-size:64px;transition:transform 0.2s;animation:truckBounce 2s ease-in-out infinite;
+}
+.truck-btn:hover{transform:scale(1.15)}
+.truck-btn:active{transform:scale(0.9)}
+@keyframes truckBounce{
+  0%,100%{transform:translateX(0)}
+  50%{transform:translateX(8px)}
+}
+
+/* ===== SCREEN 3: SUCCESS ===== */
+.success-screen{
+  display:flex;flex-direction:column;align-items:center;justify-content:center;
+  background:#f2f2f7;min-height:70vh;position:relative;
+}
+.success-text{
+  font-size:32px;font-weight:900;color:#000;text-align:center;line-height:1.3;
+  z-index:10;position:relative;
+}
+.confetti-layer{position:absolute;inset:0;pointer-events:none;overflow:hidden;z-index:5}
+.confetti-sq{
+  position:absolute;width:10px;height:10px;opacity:0;
+}
+@keyframes confettiBurst{
+  0%{opacity:1;transform:translateY(0) rotate(0deg) scale(1)}
+  100%{opacity:0;transform:translateY(700px) rotate(720deg) scale(0.5)}
+}
+
+.success-truck{font-size:56px;margin-top:30px;z-index:10;position:relative;animation:truckArrive 0.8s ease-out}
+@keyframes truckArrive{from{transform:translateX(-200px);opacity:0}to{transform:translateX(0);opacity:1}}
+
+.success-cases{
+  display:flex;flex-wrap:wrap;justify-content:center;gap:12px;
+  margin-top:24px;z-index:10;position:relative;padding:0 20px;
+}
+.success-case-item{
+  width:60px;height:80px;
+  animation:casePopIn 0.5s ease-out backwards;
+}
+@keyframes casePopIn{
+  0%{opacity:0;transform:scale(0.3) rotate(-15deg)}
+  100%{opacity:1;transform:scale(1) rotate(0deg)}
+}
+</style>
+</head>
+<body>
+
+<div class="app">
+  <div class="header-bar">
+    <button class="back-arrow" id="backBtn" onclick="goBack()">‹</button>
+    <h1>Phone Packages</h1>
+  </div>
+
+  <div class="screen grid-screen" id="gridScreen">
+    <div class="phone-grid" id="phoneGrid"></div>
+  </div>
+
+  <div class="screen cart-screen hidden" id="cartScreen">
+    <div class="cart-title">Cart</div>
+    <div class="cart-items" id="cartItems"></div>
+    <button class="truck-btn" id="truckBtn" onclick="deliver()">🚚</button>
+  </div>
+
+  <div class="screen success-screen hidden" id="successScreen">
+    <div class="confetti-layer" id="confettiLayer"></div>
+    <div class="success-text">SMB<br>Phone Packages</div>
+    <div class="success-cases" id="successCases"></div>
+    <div class="success-truck">🚚</div>
+  </div>
+</div>
+
+<script>
+// Unique IDs per SVG instance to avoid pattern conflicts
+let svgCounter = 0;
+
+function phoneSVG(p) {
+  const uid = svgCounter++;
+  const pid = p.patId + '_' + uid;
+  return `<svg viewBox="0 0 120 200" class="phone-svg" xmlns="http://www.w3.org/2000/svg">
+    <defs>
+      ${p.patternFn(pid)}
+      <linearGradient id="glare_${uid}" x1="0" y1="0" x2="1" y2="1">
+        <stop offset="0%" stop-color="#fff" stop-opacity="0.4"/>
+        <stop offset="50%" stop-color="#fff" stop-opacity="0"/>
+        <stop offset="100%" stop-color="#fff" stop-opacity="0.15"/>
+      </linearGradient>
+    </defs>
+    <!-- Case body -->
+    <rect x="10" y="5" width="100" height="190" rx="18" fill="url(#${pid})" stroke="${p.borderColor}" stroke-width="2.5"/>
+    <rect x="14" y="9" width="92" height="182" rx="15" fill="none" stroke="${p.borderColor}" stroke-width="0.5" opacity="0.3"/>
+
+    <!-- Camera module -->
+    <rect x="22" y="12" width="42" height="38" rx="10" fill="${p.camBg}" opacity="0.75"/>
+    <circle cx="35" cy="23" r="7.5" fill="${p.camBg}" stroke="${p.borderColor}" stroke-width="1.5"/>
+    <circle cx="35" cy="23" r="4" fill="#0a0a15"/>
+    <circle cx="35" cy="23" r="2" fill="#1a1a30" opacity="0.7"/>
+    <circle cx="33" cy="21" r="1" fill="#fff" opacity="0.3"/>
+    <circle cx="51" cy="23" r="7.5" fill="${p.camBg}" stroke="${p.borderColor}" stroke-width="1.5"/>
+    <circle cx="51" cy="23" r="4" fill="#0a0a15"/>
+    <circle cx="51" cy="23" r="2" fill="#1a1a30" opacity="0.7"/>
+    <circle cx="49" cy="21" r="1" fill="#fff" opacity="0.3"/>
+    <circle cx="35" cy="39" r="5" fill="${p.camBg}" stroke="${p.borderColor}" stroke-width="1"/>
+    <circle cx="35" cy="39" r="2.5" fill="#0a0a15"/>
+    <circle cx="51" cy="39" r="3" fill="#ffe066" opacity="0.5"/>
+    <!-- Bottom bar -->
+    <rect x="42" y="180" width="36" height="4" rx="2" fill="${p.borderColor}" opacity="0.25"/>
+  </svg>`;
+}
+
+// ============ PATTERN GENERATORS (each returns a <pattern> string) ============
+
+function patLeopard(id) {
+  return `<pattern id="${id}" patternUnits="userSpaceOnUse" width="60" height="60">
+    <rect width="60" height="60" fill="#D4A04A"/>
+    <ellipse cx="10" cy="10" rx="7" ry="5" fill="none" stroke="#3B2507" stroke-width="2.5" transform="rotate(-15 10 10)"/>
+    <ellipse cx="10" cy="10" rx="4" ry="2.5" fill="#7B4B1E" transform="rotate(-15 10 10)"/>
+    <ellipse cx="35" cy="8" rx="6" ry="4.5" fill="none" stroke="#3B2507" stroke-width="2.2" transform="rotate(20 35 8)"/>
+    <ellipse cx="35" cy="8" rx="3.5" ry="2.2" fill="#7B4B1E" transform="rotate(20 35 8)"/>
+    <ellipse cx="50" cy="25" rx="7" ry="5.5" fill="none" stroke="#3B2507" stroke-width="2.3" transform="rotate(-30 50 25)"/>
+    <ellipse cx="50" cy="25" rx="4" ry="3" fill="#7B4B1E" transform="rotate(-30 50 25)"/>
+    <ellipse cx="18" cy="32" rx="6.5" ry="4.8" fill="none" stroke="#3B2507" stroke-width="2.4" transform="rotate(10 18 32)"/>
+    <ellipse cx="18" cy="32" rx="3.5" ry="2.5" fill="#7B4B1E" transform="rotate(10 18 32)"/>
+    <ellipse cx="42" cy="42" rx="7" ry="5" fill="none" stroke="#3B2507" stroke-width="2.5" transform="rotate(-25 42 42)"/>
+    <ellipse cx="42" cy="42" rx="4" ry="2.8" fill="#7B4B1E" transform="rotate(-25 42 42)"/>
+    <ellipse cx="5" cy="52" rx="5.5" ry="4" fill="none" stroke="#3B2507" stroke-width="2" transform="rotate(15 5 52)"/>
+    <ellipse cx="5" cy="52" rx="3" ry="2" fill="#7B4B1E" transform="rotate(15 5 52)"/>
+    <circle cx="28" cy="20" r="2" fill="#3B2507"/>
+    <circle cx="55" cy="50" r="1.8" fill="#3B2507"/>
+  </pattern>`;
+}
+
+function patZebra(id) {
+  return `<pattern id="${id}" patternUnits="userSpaceOnUse" width="30" height="40">
+    <rect width="30" height="40" fill="#F5F5F0"/>
+    <path d="M-2,0 Q5,5 3,10 Q0,16 5,20 Q10,24 7,30 Q4,36 8,42" fill="none" stroke="#1a1a1a" stroke-width="5" stroke-linecap="round"/>
+    <path d="M13,0 Q18,4 16,10 Q13,16 17,20 Q22,24 19,30 Q15,36 20,42" fill="none" stroke="#1a1a1a" stroke-width="5.5" stroke-linecap="round"/>
+    <path d="M28,0 Q33,5 30,10 Q27,16 31,20 Q35,24 32,30 Q28,36 33,42" fill="none" stroke="#1a1a1a" stroke-width="4.5" stroke-linecap="round"/>
+  </pattern>`;
+}
+
+function patFloral(id) {
+  return `<pattern id="${id}" patternUnits="userSpaceOnUse" width="50" height="50">
+    <rect width="50" height="50" fill="#FDE8E8"/>
+    <path d="M15,50 Q13,38 18,30" fill="none" stroke="#5A8F5A" stroke-width="1.5"/>
+    <path d="M40,50 Q42,35 37,25" fill="none" stroke="#5A8F5A" stroke-width="1.5"/>
+    <path d="M25,30 Q23,18 28,8" fill="none" stroke="#5A8F5A" stroke-width="1.2"/>
+    <ellipse cx="13" cy="40" rx="4" ry="2" fill="#7CB87C" transform="rotate(-30 13 40)"/>
+    <ellipse cx="42" cy="38" rx="3.5" ry="1.8" fill="#7CB87C" transform="rotate(25 42 38)"/>
+    <circle cx="18" cy="26" r="6" fill="#E85B6F"/>
+    <circle cx="15" cy="24" r="4" fill="#F07588"/>
+    <circle cx="20" cy="23" r="3.5" fill="#F28D9C"/>
+    <circle cx="18" cy="27" r="3" fill="#D94E62"/>
+    <circle cx="18" cy="25.5" r="2" fill="#C0394F"/>
+    <circle cx="37" cy="22" r="4.5" fill="#FF9EB5"/>
+    <circle cx="35" cy="20.5" r="3" fill="#FFB6C8"/>
+    <circle cx="39" cy="20" r="2.5" fill="#FFD0DB"/>
+    <circle cx="37" cy="22.5" r="2" fill="#E8899E"/>
+    <circle cx="28" cy="6" r="3.5" fill="#F5A0B0"/>
+    <circle cx="27" cy="4.5" r="2.2" fill="#FFB6C8"/>
+    <circle cx="8" cy="12" r="1.2" fill="#E85B6F" opacity="0.5"/>
+    <circle cx="45" cy="10" r="1" fill="#E85B6F" opacity="0.4"/>
+  </pattern>`;
+}
+
+function patMarble(id) {
+  return `<pattern id="${id}" patternUnits="userSpaceOnUse" width="80" height="80">
+    <rect width="80" height="80" fill="#F0EDE8"/>
+    <path d="M0,20 Q20,15 35,25 Q50,35 65,20 Q75,12 80,18" fill="none" stroke="#C4BAA8" stroke-width="1.2" opacity="0.6"/>
+    <path d="M0,35 Q15,30 30,40 Q50,52 70,38 Q78,32 80,40" fill="none" stroke="#A89880" stroke-width="0.8" opacity="0.5"/>
+    <path d="M5,60 Q25,55 40,65 Q55,73 75,58" fill="none" stroke="#B8A890" stroke-width="1" opacity="0.4"/>
+    <path d="M0,50 Q30,42 50,55 Q65,62 80,52" fill="none" stroke="#8B7D6B" stroke-width="0.6" opacity="0.3"/>
+    <path d="M10,5 Q35,0 50,10 Q70,22 80,8" fill="none" stroke="#C0B098" stroke-width="0.9" opacity="0.5"/>
+    <path d="M0,72 Q20,68 45,75 Q65,80 80,70" fill="none" stroke="#A89880" stroke-width="0.7" opacity="0.35"/>
+  </pattern>`;
+}
+
+function patCamo(id) {
+  return `<pattern id="${id}" patternUnits="userSpaceOnUse" width="60" height="60">
+    <rect width="60" height="60" fill="#5B6B3A"/>
+    <ellipse cx="10" cy="10" rx="15" ry="10" fill="#3B4A24" transform="rotate(-20 10 10)"/>
+    <ellipse cx="45" cy="15" rx="12" ry="8" fill="#7A8C4E" transform="rotate(15 45 15)"/>
+    <ellipse cx="25" cy="35" rx="18" ry="10" fill="#2F3D1C" transform="rotate(-10 25 35)"/>
+    <ellipse cx="50" cy="45" rx="14" ry="9" fill="#4A5C30" transform="rotate(25 50 45)"/>
+    <ellipse cx="5" cy="50" rx="10" ry="7" fill="#8B9F5A" transform="rotate(-5 5 50)"/>
+    <ellipse cx="35" cy="55" rx="12" ry="6" fill="#3B4A24" transform="rotate(10 35 55)"/>
+    <ellipse cx="55" cy="5" rx="8" ry="12" fill="#2F3D1C" transform="rotate(-30 55 5)"/>
+  </pattern>`;
+}
+
+function patPlaid(id) {
+  return `<pattern id="${id}" patternUnits="userSpaceOnUse" width="40" height="40">
+    <rect width="40" height="40" fill="#8B2020"/>
+    <rect x="0" y="0" width="20" height="20" fill="#6B1515" opacity="0.5"/>
+    <rect x="20" y="20" width="20" height="20" fill="#6B1515" opacity="0.5"/>
+    <line x1="0" y1="10" x2="40" y2="10" stroke="#1a3a1a" stroke-width="2" opacity="0.6"/>
+    <line x1="0" y1="30" x2="40" y2="30" stroke="#1a3a1a" stroke-width="2" opacity="0.6"/>
+    <line x1="10" y1="0" x2="10" y2="40" stroke="#1a3a1a" stroke-width="2" opacity="0.6"/>
+    <line x1="30" y1="0" x2="30" y2="40" stroke="#1a3a1a" stroke-width="2" opacity="0.6"/>
+    <line x1="0" y1="20" x2="40" y2="20" stroke="#FFD700" stroke-width="1" opacity="0.4"/>
+    <line x1="20" y1="0" x2="20" y2="40" stroke="#FFD700" stroke-width="1" opacity="0.4"/>
+  </pattern>`;
+}
+
+function patGalaxy(id) {
+  return `<pattern id="${id}" patternUnits="userSpaceOnUse" width="60" height="60">
+    <rect width="60" height="60" fill="#0D0D2B"/>
+    <circle cx="5" cy="8" r="15" fill="#1A1040" opacity="0.8"/>
+    <circle cx="45" cy="40" r="20" fill="#1F0F45" opacity="0.6"/>
+    <circle cx="30" cy="15" r="10" fill="#2A1555" opacity="0.5"/>
+    <circle cx="10" cy="10" r="1" fill="#fff" opacity="0.9"/>
+    <circle cx="25" cy="5" r="0.6" fill="#fff" opacity="0.7"/>
+    <circle cx="45" cy="12" r="1.2" fill="#fff" opacity="0.85"/>
+    <circle cx="55" cy="8" r="0.5" fill="#fff" opacity="0.6"/>
+    <circle cx="8" cy="30" r="0.8" fill="#fff" opacity="0.75"/>
+    <circle cx="35" cy="28" r="1" fill="#fff" opacity="0.9"/>
+    <circle cx="52" cy="32" r="0.7" fill="#fff" opacity="0.65"/>
+    <circle cx="18" cy="45" r="1.1" fill="#fff" opacity="0.8"/>
+    <circle cx="42" cy="50" r="0.6" fill="#fff" opacity="0.7"/>
+    <circle cx="58" cy="55" r="0.9" fill="#fff" opacity="0.85"/>
+    <circle cx="30" cy="52" r="1.3" fill="#FFE4B5" opacity="0.7"/>
+    <circle cx="15" cy="20" r="0.4" fill="#B0C4FF" opacity="0.8"/>
+    <ellipse cx="30" cy="30" rx="18" ry="8" fill="#4B0082" opacity="0.15" transform="rotate(30 30 30)"/>
+    <ellipse cx="30" cy="30" rx="12" ry="5" fill="#8A2BE2" opacity="0.1" transform="rotate(30 30 30)"/>
+  </pattern>`;
+}
+
+function patSunflower(id) {
+  return `<pattern id="${id}" patternUnits="userSpaceOnUse" width="50" height="50">
+    <rect width="50" height="50" fill="#FFF8E7"/>
+    <ellipse cx="25" cy="25" rx="4" ry="8" fill="#F4A020" transform="rotate(0 25 25)"/>
+    <ellipse cx="25" cy="25" rx="4" ry="8" fill="#F4A020" transform="rotate(45 25 25)"/>
+    <ellipse cx="25" cy="25" rx="4" ry="8" fill="#F4A020" transform="rotate(90 25 25)"/>
+    <ellipse cx="25" cy="25" rx="4" ry="8" fill="#F4A020" transform="rotate(135 25 25)"/>
+    <ellipse cx="25" cy="25" rx="3.5" ry="7" fill="#E8920A" transform="rotate(22 25 25)"/>
+    <ellipse cx="25" cy="25" rx="3.5" ry="7" fill="#E8920A" transform="rotate(67 25 25)"/>
+    <ellipse cx="25" cy="25" rx="3.5" ry="7" fill="#E8920A" transform="rotate(112 25 25)"/>
+    <ellipse cx="25" cy="25" rx="3.5" ry="7" fill="#E8920A" transform="rotate(157 25 25)"/>
+    <circle cx="25" cy="25" r="5" fill="#5C3A0A"/>
+    <circle cx="24" cy="24" r="1" fill="#7A5020" opacity="0.6"/>
+    <circle cx="26" cy="26" r="1" fill="#7A5020" opacity="0.6"/>
+    <ellipse cx="0" cy="0" rx="3" ry="6" fill="#F4A020" opacity="0.5" transform="rotate(45 0 0)"/>
+    <ellipse cx="50" cy="50" rx="3" ry="6" fill="#F4A020" opacity="0.5" transform="rotate(45 50 50)"/>
+    <ellipse cx="10" cy="40" rx="5" ry="2.5" fill="#6B8E3A" transform="rotate(-20 10 40)" opacity="0.6"/>
+    <ellipse cx="42" cy="10" rx="4" ry="2" fill="#6B8E3A" transform="rotate(30 42 10)" opacity="0.5"/>
+  </pattern>`;
+}
+
+const PHONES = [
+  { patId:'leopard', patternFn:patLeopard, borderColor:'#8B6914', name:'Leopard', camBg:'#3B2507' },
+  { patId:'zebra', patternFn:patZebra, borderColor:'#333', name:'Zebra', camBg:'#1a1a1a' },
+  { patId:'floral', patternFn:patFloral, borderColor:'#E85B6F', name:'Floral', camBg:'#C0394F' },
+  { patId:'marble', patternFn:patMarble, borderColor:'#A89880', name:'Marble', camBg:'#8B7D6B' },
+  { patId:'camo', patternFn:patCamo, borderColor:'#3B4A24', name:'Camo', camBg:'#2F3D1C' },
+  { patId:'plaid', patternFn:patPlaid, borderColor:'#6B1515', name:'Tartan', camBg:'#4A1010' },
+  { patId:'galaxy', patternFn:patGalaxy, borderColor:'#4B0082', name:'Galaxy', camBg:'#0D0D2B' },
+  { patId:'sunflower', patternFn:patSunflower, borderColor:'#C88010', name:'Sunflower', camBg:'#5C3A0A' },
+];
+
+let selected = new Set();
+let cart = {};
+let currentScreen = 0;
+
+// Build grid
+const grid = document.getElementById('phoneGrid');
+PHONES.forEach((p, i) => {
+  const card = document.createElement('div');
+  card.className = 'phone-card';
+  card.innerHTML = phoneSVG(p);
+  card.dataset.index = i;
+  card.addEventListener('click', () => toggleSelect(card, i));
+  grid.appendChild(card);
+});
+
+function toggleSelect(card, i) {
+  if (selected.has(i)) {
+    selected.delete(i);
+    card.classList.remove('selected');
+    delete cart[i];
+  } else {
+    selected.add(i);
+    card.classList.add('selected');
+    cart[i] = 1;
+  }
+  if (selected.size > 0) {
+    clearTimeout(window._navTimeout);
+    window._navTimeout = setTimeout(() => showScreen(1), 600);
+  }
+}
+
+function showScreen(n) {
+  currentScreen = n;
+  document.getElementById('gridScreen').classList.toggle('hidden', n !== 0);
+  document.getElementById('cartScreen').classList.toggle('hidden', n !== 1);
+  document.getElementById('successScreen').classList.toggle('hidden', n !== 2);
+  document.getElementById('backBtn').classList.toggle('show', n > 0);
+
+  if (n === 1) buildCart();
+  if (n === 2) { buildSuccessCases(); launchConfetti(); }
+}
+
+function goBack() {
+  if (currentScreen === 2) {
+    selected.clear();
+    cart = {};
+    document.querySelectorAll('.phone-card').forEach(c => c.classList.remove('selected'));
+    showScreen(0);
+  } else if (currentScreen === 1) {
+    showScreen(0);
+  }
+}
+
+function buildCart() {
+  const container = document.getElementById('cartItems');
+  container.innerHTML = '';
+  selected.forEach(i => {
+    const p = PHONES[i];
+    if (!cart[i]) cart[i] = 1;
+    const item = document.createElement('div');
+    item.className = 'cart-item';
+    item.innerHTML = `
+      <div class="cart-item-phone">${phoneSVG(p)}</div>
+      <div class="qty-controls">
+        <button class="qty-btn" onclick="changeQty(${i},-1)">−</button>
+        <div class="qty-val" id="qty-${i}">${cart[i]}</div>
+        <button class="qty-btn" onclick="changeQty(${i},1)">+</button>
+      </div>
+    `;
+    container.appendChild(item);
+  });
+}
+
+function changeQty(i, delta) {
+  cart[i] = Math.max(1, (cart[i] || 1) + delta);
+  const el = document.getElementById('qty-' + i);
+  if (el) el.textContent = cart[i];
+}
+
+function deliver() {
+  showScreen(2);
+}
+
+function buildSuccessCases() {
+  const container = document.getElementById('successCases');
+  container.innerHTML = '';
+  let delay = 0;
+  selected.forEach(i => {
+    const p = PHONES[i];
+    const qty = cart[i] || 1;
+    for (let q = 0; q < qty; q++) {
+      const div = document.createElement('div');
+      div.className = 'success-case-item';
+      div.innerHTML = phoneSVG(p);
+      div.style.animationDelay = delay + 's';
+      container.appendChild(div);
+      delay += 0.12;
+    }
+  });
+}
+
+function launchConfetti() {
+  const layer = document.getElementById('confettiLayer');
+  layer.innerHTML = '';
+  const colors = ['#ff0000','#00ff00','#0000ff','#ffff00','#ff00ff','#00ffff','#ff8800','#ff0088','#88ff00','#8800ff','#00ff88','#ff4444','#44ff44','#4444ff','#ffcc00','#cc00ff'];
+
+  for (let i = 0; i < 150; i++) {
+    const sq = document.createElement('div');
+    sq.className = 'confetti-sq';
+    const c = colors[Math.floor(Math.random() * colors.length)];
+    const size = 6 + Math.random() * 10;
+    sq.style.width = size + 'px';
+    sq.style.height = size + 'px';
+    sq.style.background = c;
+    sq.style.borderRadius = Math.random() > 0.7 ? '50%' : '2px';
+    sq.style.left = Math.random() * 100 + '%';
+    sq.style.top = -20 + Math.random() * 30 + 'px';
+    const dur = 2 + Math.random() * 3;
+    const delay = Math.random() * 2;
+    sq.style.animation = `confettiBurst ${dur}s ${delay}s ease-in forwards`;
+    layer.appendChild(sq);
+  }
+
+  setTimeout(() => {
+    for (let i = 0; i < 80; i++) {
+      const sq = document.createElement('div');
+      sq.className = 'confetti-sq';
+      const c = colors[Math.floor(Math.random() * colors.length)];
+      const size = 6 + Math.random() * 10;
+      sq.style.width = size + 'px';
+      sq.style.height = size + 'px';
+      sq.style.background = c;
+      sq.style.borderRadius = Math.random() > 0.7 ? '50%' : '2px';
+      sq.style.left = Math.random() * 100 + '%';
+      sq.style.top = -20 + Math.random() * 30 + 'px';
+      const dur = 2 + Math.random() * 3;
+      sq.style.animation = `confettiBurst ${dur}s 0s ease-in forwards`;
+      layer.appendChild(sq);
+    }
+  }, 1500);
+}
+</script>
+
+</body>
+</html>
